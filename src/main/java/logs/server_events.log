@@ -1,0 +1,21 @@
+[22:09:38] SMTP Server started on port 25
+[22:09:57] /127.0.0.1:62685 connected
+[22:09:57] /127.0.0.1:62685 -> 220 smtp.example.com Service Ready
+[22:10:02] /127.0.0.1:62685 -> HELO localhost
+[22:10:02] /127.0.0.1:62685 -> 250 Hello localhost
+[22:10:10] /127.0.0.1:62685 -> MAIL FROM:<receiver@example.com>
+[22:10:10] /127.0.0.1:62685 -> 250 OK
+[22:10:14] /127.0.0.1:62685 -> RCPT TO:<receiver@example.com>
+[22:10:14] /127.0.0.1:62685 -> 250 OK
+[22:10:18] /127.0.0.1:62685 -> DATA
+[22:10:18] /127.0.0.1:62685 -> 354 Start mail input; end with <CRLF>.<CRLF>
+[22:10:18] /127.0.0.1:62685 -> Subject: Test Email
+[22:10:18] /127.0.0.1:62685 -> Hello, this is a test email.
+[22:10:18] /127.0.0.1:62685 -> .
+[22:10:18] /127.0.0.1:62685 Error storing email: mailserver\<receiver\20260328_221018.txt (The filename, directory name, or volume label syntax is incorrect)
+[22:10:18] /127.0.0.1:62685 -> 250 OK: Message accepted for delivery
+[22:10:27] /127.0.0.1:62685 -> QUIT
+[22:10:27] /127.0.0.1:62685 -> 221 smtp.example.com Service closing transmission channel
+[22:10:30] Stopping server...
+[22:10:30] All client connections closed
+[22:10:30] Server stopped

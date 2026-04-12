@@ -1,0 +1,8 @@
+From: ahmed@example.com
+To: ANA@example.com
+Date: Sat, 28 Mar 2026 21:21:07 +0100
+Subject: Test Email
+
+Subject: Test message
+
+Hello, this is a test.

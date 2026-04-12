@@ -1,59 +1,59 @@
 package org.example.auth;
 
-import java.io.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import org.json.JSONObject;
 
+/**
+ * In-memory session token store.
+ * Tokens are UUIDs mapped to usernames.
+ * No file persistence — tokens are intentionally lost on server restart
+ * (forces re-authentication, which is correct behaviour).
+ */
 public class TokenManager {
-    private final File file = new File("tokens.json");
+
+    // token → username
     private final Map<String, String> sessions = new ConcurrentHashMap<>();
 
-    public TokenManager() {
-        load();
-    }
+    public TokenManager() {}
 
-    private synchronized void load() {
-        try {
-            if (!file.exists()) { save(); return; }
-            String content = new String(java.nio.file.Files.readAllBytes(file.toPath()));
-            if (content.isEmpty()) return;
-            JSONObject json = new JSONObject(content);
-            JSONObject t = json.getJSONObject("tokens");
-            for (String key : t.keySet())
-                sessions.put(key, t.getString(key));
-        } catch (Exception e) { e.printStackTrace(); }
-    }
-
-    private synchronized void save() {
-        try {
-            JSONObject root = new JSONObject();
-            root.put("tokens", new JSONObject(sessions));
-            try (PrintWriter pw = new PrintWriter(file)) {
-                pw.write(root.toString(4));
-            }
-        } catch (Exception e) { e.printStackTrace(); }
-    }
-
+    /** Generate a new session token for the given user. */
     public String createToken(String username) {
         String token = UUID.randomUUID().toString();
         sessions.put(token, username);
-        save();
+        System.out.println("[TokenManager] Created token for: " + username);
         return token;
     }
 
+    /** Returns true if the token exists (is active). */
     public boolean validate(String token) {
-        load(); // re-read from file each time
         return sessions.containsKey(token);
     }
 
+    /** Returns the username associated with the token, or null. */
     public String getUser(String token) {
-        load();
         return sessions.get(token);
     }
 
+    /** Invalidates a single token (logout). */
     public void remove(String token) {
-        sessions.remove(token);
-        save();
+        String user = sessions.remove(token);
+        if (user != null)
+            System.out.println("[TokenManager] Removed token for: " + user);
+    }
+
+    /** Invalidates ALL tokens belonging to a user (used on deleteUser). */
+    public void removeByUser(String username) {
+        sessions.entrySet().removeIf(e -> {
+            if (e.getValue().equals(username)) {
+                System.out.println("[TokenManager] Revoked token for deleted user: " + username);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    /** Returns all currently active sessions (token → user). */
+    public Map<String, String> activeSessions() {
+        return Collections.unmodifiableMap(sessions);
     }
 }

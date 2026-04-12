@@ -1,3 +1,5 @@
+package org.example;
+
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import org.example.auth.AuthService;

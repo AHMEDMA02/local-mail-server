@@ -1,0 +1,7 @@
+From: receiver@example.com
+To: receiver@example.com
+Date: Sat, 28 Mar 2026 22:05:57 +0100
+Subject: Test Email
+
+Subject: Test Email
+Hello, this is a test email.
