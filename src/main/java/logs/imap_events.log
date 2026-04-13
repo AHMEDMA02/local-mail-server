@@ -1,0 +1,54 @@
+[08:54:52] [IMAP] Erreur serveur: Address already in use: bind
+[08:55:28] [IMAP] Erreur serveur: Address already in use: bind
+[08:57:56] [IMAP] Serveur IMAP arrêté.
+[08:57:57] [IMAP] Serveur IMAP démarré sur le port 143
+[09:02:52] [IMAP] Serveur IMAP démarré sur le port 143
+[09:28:12] [IMAP] Serveur IMAP démarré sur le port 143
+[09:28:28] [IMAP] Connexion: /127.0.0.1:54760
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * OK IMAP4rev1 Service Ready
+[09:28:28] [IMAP] /127.0.0.1:54760 C: T1 LOGIN alice@example.com password123
+[09:28:28] [IMAP] /127.0.0.1:54760 Authenticated: alice@example.com
+[09:28:28] [IMAP] /127.0.0.1:54760 S: T1 OK LOGIN completed
+[09:28:28] [IMAP] /127.0.0.1:54760 C: T2 SELECT INBOX
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * 4 EXISTS
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * 0 RECENT
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * OK [UNSEEN 4] First unseen
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * FLAGS (\Seen \Deleted \Answered \Flagged \Draft)
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * OK [PERMANENTFLAGS (\Seen \Deleted)] Permanent flags
+[09:28:28] [IMAP] /127.0.0.1:54760 S: T2 OK [READ-WRITE] SELECT completed
+[09:28:28] [IMAP] /127.0.0.1:54760 SELECT INBOX — 4 messages
+[09:28:28] [IMAP] /127.0.0.1:54760 C: T3 FETCH 1:* (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * 1 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {70}
+From: bob@example.com
+Subject: hello
+Date: 2026-04-13 08:28:16.0
+
+)
+[09:28:28] [IMAP] /127.0.0.1:54760 FETCH seq#1 — hello
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * 2 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {70}
+From: bob@example.com
+Subject: test2
+Date: 2026-04-13 08:56:24.0
+
+)
+[09:28:28] [IMAP] /127.0.0.1:54760 FETCH seq#2 — test2
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * 3 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {76}
+From: bob@example.com
+Subject: aksdfhskdfh
+Date: 2026-04-13 08:56:52.0
+
+)
+[09:28:28] [IMAP] /127.0.0.1:54760 FETCH seq#3 — aksdfhskdfh
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * 4 FETCH (FLAGS () BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {72}
+From: bob@example.com
+Subject: owuoeut
+Date: 2026-04-13 08:58:15.0
+
+)
+[09:28:28] [IMAP] /127.0.0.1:54760 FETCH seq#4 — owuoeut
+[09:28:28] [IMAP] /127.0.0.1:54760 S: T3 OK FETCH completed
+[09:28:28] [IMAP] /127.0.0.1:54760 C: T4 LOGOUT
+[09:28:28] [IMAP] /127.0.0.1:54760 S: * BYE IMAP4rev1 Server logging out
+[09:28:28] [IMAP] /127.0.0.1:54760 S: T4 OK LOGOUT completed
+[09:28:28] [IMAP] /127.0.0.1:54760 Disconnected: alice@example.com
+[09:31:18] [IMAP] Serveur IMAP arrêté.

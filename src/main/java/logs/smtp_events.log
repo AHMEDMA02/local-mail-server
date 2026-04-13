@@ -1,0 +1,76 @@
+[08:55:44] [SMTP] Erreur serveur: Address already in use: bind
+[08:57:50] [SMTP] Arrêt du serveur en cours...
+[08:57:50] [SMTP] Serveur SMTP arrêté.
+[08:57:51] [SMTP] Serveur SMTP démarré sur le port 25
+[08:58:15] [SMTP] Connexion entrante: /127.0.0.1:54432
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 220 smtp.example.com ESMTP Ready
+[08:58:15] [SMTP] /127.0.0.1:54432 C: EHLO webmail.local
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 250-smtp.example.com Hello webmail.local
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 250-SIZE 10240000
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 250 8BITMIME
+[08:58:15] [SMTP] /127.0.0.1:54432 C: MAIL FROM:<bob@example.com>
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 250 2.1.0 Sender OK
+[08:58:15] [SMTP] /127.0.0.1:54432 MAIL FROM: bob@example.com
+[08:58:15] [SMTP] /127.0.0.1:54432 C: RCPT TO:<alice@example.com>
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 250 2.1.5 Recipient OK
+[08:58:15] [SMTP] /127.0.0.1:54432 RCPT TO: alice@example.com
+[08:58:15] [SMTP] /127.0.0.1:54432 C: DATA
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 354 End data with <CR LF>.<CR LF>
+[08:58:15] [SMTP] /127.0.0.1:54432 C: Subject: owuoeut
+[08:58:15] [SMTP] /127.0.0.1:54432 C: 
+[08:58:15] [SMTP] /127.0.0.1:54432 C: dgdfglj;l
+[08:58:15] [SMTP] /127.0.0.1:54432 C: .
+[08:58:15] [SMTP] /127.0.0.1:54432 → Email stocké pour alice@example.com | Objet: owuoeut
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 250 2.0.0 OK Message queued
+[08:58:15] [SMTP] /127.0.0.1:54432 C: QUIT
+[08:58:15] [SMTP] /127.0.0.1:54432 S: 221 2.0.0 Bye
+[09:02:55] [SMTP] Serveur SMTP démarré sur le port 25
+[09:07:07] [SMTP] Connexion entrante: /127.0.0.1:52909
+[09:07:07] [SMTP] /127.0.0.1:52909 S: 220 smtp.example.com ESMTP Ready
+[09:07:07] [SMTP] /127.0.0.1:52909 C: EHLO webmail.local
+[09:07:07] [SMTP] /127.0.0.1:52909 S: 250-smtp.example.com Hello webmail.local
+[09:07:07] [SMTP] /127.0.0.1:52909 S: 250-SIZE 10240000
+[09:07:07] [SMTP] /127.0.0.1:52909 S: 250 8BITMIME
+[09:07:07] [SMTP] /127.0.0.1:52909 C: MAIL FROM:<alice@example.com>
+[09:07:08] [SMTP] /127.0.0.1:52909 S: 250 2.1.0 Sender OK
+[09:07:08] [SMTP] /127.0.0.1:52909 MAIL FROM: alice@example.com
+[09:07:08] [SMTP] /127.0.0.1:52909 C: RCPT TO:<bob@example.com>
+[09:07:08] [SMTP] /127.0.0.1:52909 S: 250 2.1.5 Recipient OK
+[09:07:08] [SMTP] /127.0.0.1:52909 RCPT TO: bob@example.com
+[09:07:08] [SMTP] /127.0.0.1:52909 C: DATA
+[09:07:08] [SMTP] /127.0.0.1:52909 S: 354 End data with <CR LF>.<CR LF>
+[09:07:08] [SMTP] /127.0.0.1:52909 C: Subject: test6
+[09:07:08] [SMTP] /127.0.0.1:52909 C: 
+[09:07:08] [SMTP] /127.0.0.1:52909 C: skjslkf
+[09:07:08] [SMTP] /127.0.0.1:52909 C: .
+[09:07:08] [SMTP] /127.0.0.1:52909 → Email stocké pour bob@example.com | Objet: test6
+[09:07:08] [SMTP] /127.0.0.1:52909 S: 250 2.0.0 OK Message queued
+[09:07:08] [SMTP] /127.0.0.1:52909 C: QUIT
+[09:07:08] [SMTP] /127.0.0.1:52909 S: 221 2.0.0 Bye
+[09:29:02] [SMTP] Connexion entrante: /127.0.0.1:60968
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 220 smtp.example.com ESMTP Ready
+[09:29:02] [SMTP] /127.0.0.1:60968 C: EHLO webmail.local
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 250-smtp.example.com Hello webmail.local
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 250-SIZE 10240000
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 250 8BITMIME
+[09:29:02] [SMTP] /127.0.0.1:60968 C: MAIL FROM:<alice@example.com>
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 250 2.1.0 Sender OK
+[09:29:02] [SMTP] /127.0.0.1:60968 MAIL FROM: alice@example.com
+[09:29:02] [SMTP] /127.0.0.1:60968 C: RCPT TO:<bob@example.com>
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 250 2.1.5 Recipient OK
+[09:29:02] [SMTP] /127.0.0.1:60968 RCPT TO: bob@example.com
+[09:29:02] [SMTP] /127.0.0.1:60968 C: DATA
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 354 End data with <CR LF>.<CR LF>
+[09:29:02] [SMTP] /127.0.0.1:60968 C: From: alice@example.com
+[09:29:02] [SMTP] /127.0.0.1:60968 C: To: bob@example.com
+[09:29:02] [SMTP] /127.0.0.1:60968 C: Subject: finaltest
+[09:29:02] [SMTP] /127.0.0.1:60968 C: 
+[09:29:02] [SMTP] /127.0.0.1:60968 C: kjsjfl;kdg5
+[09:29:02] [SMTP] /127.0.0.1:60968 C: 33465
+[09:29:02] [SMTP] /127.0.0.1:60968 C: .
+[09:29:02] [SMTP] /127.0.0.1:60968 → Email stocké pour bob@example.com | Objet: finaltest
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 250 2.0.0 OK Message queued
+[09:29:02] [SMTP] /127.0.0.1:60968 C: QUIT
+[09:29:02] [SMTP] /127.0.0.1:60968 S: 221 2.0.0 Bye
+[09:31:21] [SMTP] Arrêt du serveur en cours...
+[09:31:21] [SMTP] Serveur SMTP arrêté.

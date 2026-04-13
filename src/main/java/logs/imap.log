@@ -1,0 +1,26 @@
+[09:12:04] [IMAP] IMAP server started on port 143
+[09:13:15] [IMAP] Server error: Socket closed
+[09:13:15] [IMAP] Server stopped
+[09:18:15] [IMAP] IMAP server started on port 143
+[09:18:17] [IMAP] Client connected: /127.0.0.1:59903
+[09:18:17] [IMAP] /127.0.0.1:59903 S: * OK IMAP ready
+[09:18:17] [IMAP] /127.0.0.1:59903 C: T1 LOGIN bob@example.com password456
+[09:18:17] [IMAP] /127.0.0.1:59903 S: a1 OK LOGIN completed
+[09:18:42] [IMAP] Client connected: /127.0.0.1:55729
+[09:18:42] [IMAP] /127.0.0.1:55729 S: * OK IMAP ready
+[09:18:42] [IMAP] /127.0.0.1:55729 C: T1 LOGIN bob@example.com password456
+[09:18:42] [IMAP] /127.0.0.1:55729 S: a1 OK LOGIN completed
+[09:18:47] [IMAP] Client connected: /127.0.0.1:54970
+[09:18:47] [IMAP] /127.0.0.1:54970 S: * OK IMAP ready
+[09:18:47] [IMAP] /127.0.0.1:54970 C: T1 LOGIN bob@example.com password456
+[09:18:47] [IMAP] /127.0.0.1:54970 S: a1 OK LOGIN completed
+[09:19:23] [IMAP] Client connected: /127.0.0.1:61885
+[09:19:23] [IMAP] /127.0.0.1:61885 S: * OK IMAP ready
+[09:19:23] [IMAP] /127.0.0.1:61885 C: T1 LOGIN alice@example.com password123
+[09:19:23] [IMAP] /127.0.0.1:61885 S: a1 OK LOGIN completed
+[09:20:50] [IMAP] Server error: Socket closed
+[09:20:50] [IMAP] /127.0.0.1:59903 ERROR: Socket closed
+[09:20:50] [IMAP] /127.0.0.1:55729 ERROR: Socket closed
+[09:20:50] [IMAP] /127.0.0.1:61885 ERROR: Socket closed
+[09:20:50] [IMAP] /127.0.0.1:54970 ERROR: Socket closed
+[09:20:50] [IMAP] Server stopped
