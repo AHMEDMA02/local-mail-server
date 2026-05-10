@@ -1,5 +1,7 @@
 package org.example.auth;
 
+import org.example.ServerConfig;
+
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.*;
@@ -18,9 +20,9 @@ public class AuthServiceImpl extends UnicastRemoteObject implements AuthService 
 
     private final TokenManager tokens;
 
-    private static final String DB_URL  = "jdbc:mysql://localhost:3306/mailserver";
-    private static final String DB_USER = "root";
-    private static final String DB_PASS = "";
+    private static final String DB_URL  = ServerConfig.dbUrl();
+    private static final String DB_USER = ServerConfig.dbUser();
+    private static final String DB_PASS = ServerConfig.dbPassword();
 
     protected AuthServiceImpl() throws RemoteException {
         super();

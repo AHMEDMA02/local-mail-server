@@ -11,16 +11,17 @@ import java.util.*;
  */
 public class Pop3Server {
 
-    private static final int PORT = 110;
+    private static final int DEFAULT_PORT = ServerConfig.pop3Port();
 
-    static final String DB_URL  = "jdbc:mysql://localhost:3306/mailserver";
-    static final String DB_USER = "root";
-    static final String DB_PASS = "";
+    static final String DB_URL  = ServerConfig.dbUrl();
+    static final String DB_USER = ServerConfig.dbUser();
+    static final String DB_PASS = ServerConfig.dbPassword();
 
     public static void main(String[] args) throws Exception {
+        int port = ServerConfig.resolvePort(args, DEFAULT_PORT);
         Class.forName("com.mysql.cj.jdbc.Driver");
-        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
-            System.out.println("[POP3] Server started on port " + PORT);
+        try (ServerSocket serverSocket = new ServerSocket(port)) {
+            System.out.println("[POP3] Server started on port " + port);
             while (true) {
                 Socket client = serverSocket.accept();
                 new Pop3Session(client).start();

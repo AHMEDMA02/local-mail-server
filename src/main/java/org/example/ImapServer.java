@@ -13,16 +13,17 @@ import java.util.*;
  */
 public class ImapServer {
 
-    private static final int PORT = 143;
+    private static final int DEFAULT_PORT = ServerConfig.imapPort();
 
-    static final String DB_URL  = "jdbc:mysql://localhost:3306/mailserver";
-    static final String DB_USER = "root";
-    static final String DB_PASS = "";
+    static final String DB_URL  = ServerConfig.dbUrl();
+    static final String DB_USER = ServerConfig.dbUser();
+    static final String DB_PASS = ServerConfig.dbPassword();
 
     public static void main(String[] args) throws Exception {
+        int port = ServerConfig.resolvePort(args, DEFAULT_PORT);
         Class.forName("com.mysql.cj.jdbc.Driver");
-        try (ServerSocket server = new ServerSocket(PORT)) {
-            System.out.println("[IMAP] Server started on port " + PORT);
+        try (ServerSocket server = new ServerSocket(port)) {
+            System.out.println("[IMAP] Server started on port " + port);
             while (true) {
                 Socket client = server.accept();
                 new ImapSession(client).start();
@@ -221,7 +222,7 @@ class ImapSession extends Thread {
     private boolean tryTokenAuth(String user, String token) {
         try {
             java.rmi.registry.Registry reg =
-                java.rmi.registry.LocateRegistry.getRegistry("localhost", 1099);
+                java.rmi.registry.LocateRegistry.getRegistry(ServerConfig.host(), ServerConfig.authPort());
             org.example.auth.AuthService auth =
                 (org.example.auth.AuthService) reg.lookup("AuthService");
             return auth.validateToken(token) && user.equals(auth.getUserFromToken(token));
@@ -300,7 +301,7 @@ class ImapSession extends Thread {
                 }
             }
             if (items.contains("BODY[HEADER]")) {
-                String hdr = "From: " + e.sender + "\r\nSubject: " + e.subject
+                String hdr = "From: " + e.sender + "\r\nTo: " + username + "\r\nSubject: " + e.subject
                            + "\r\nDate: " + e.date + "\r\n\r\n";
                 resp.append("BODY[HEADER] {").append(hdr.length()).append("}\r\n").append(hdr);
             }
@@ -443,6 +444,7 @@ class ImapSession extends Thread {
 
     private String formatMessage(Email e) {
         return "From: " + e.sender + "\r\n"
+             + "To: " + username + "\r\n"
              + "Subject: " + e.subject + "\r\n"
              + "Date: " + e.date + "\r\n"
              + "\r\n"

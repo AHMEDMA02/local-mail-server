@@ -1,7 +1,6 @@
 package org.example;
 
 import javax.swing.*;
-import javax.swing.border.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
@@ -12,7 +11,10 @@ import java.util.*;
 import java.util.List;
 
 /**
- * IMAP Server GUI – wraps the MySQL-backed GUIImapSession logic.
+ * IMAP Server GUI
+ * Usage:
+ *   java org.example.ImapServerGUI          → default port 143
+ *   java org.example.ImapServerGUI 1401     → port 1401
  */
 public class ImapServerGUI {
 
@@ -27,14 +29,32 @@ public class ImapServerGUI {
     private final List<Socket> clients = Collections.synchronizedList(new ArrayList<>());
     private PrintWriter logFile;
 
-    private static final int PORT = 143;
+    private static final int DEFAULT_PORT = 143;
+    private final int port;
 
+    // ── Entry point ───────────────────────────────────────────────────────
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new ImapServerGUI().createGUI());
+        int resolvedPort = DEFAULT_PORT;
+        if (args.length > 0) {
+            try {
+                resolvedPort = Integer.parseInt(args[0].trim());
+                if (resolvedPort < 1 || resolvedPort > 65535) {
+                    System.err.println("Port out of range (1-65535): " + args[0] + " — using default " + DEFAULT_PORT);
+                    resolvedPort = DEFAULT_PORT;
+                }
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid port argument: " + args[0] + " — using default " + DEFAULT_PORT);
+            }
+        }
+        final int finalPort = resolvedPort;
+        SwingUtilities.invokeLater(() -> new ImapServerGUI(finalPort).createGUI());
     }
 
+    public ImapServerGUI(int port) { this.port = port; }
+
+    // ── GUI construction ──────────────────────────────────────────────────
     private void createGUI() {
-        frame = new JFrame("IMAP Server — Administration");
+        frame = new JFrame("IMAP Server — Administration  [Port " + port + "]");
         frame.setSize(860, 560);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout(0, 0));
@@ -78,7 +98,7 @@ public class ImapServerGUI {
         JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 3));
         statusBar.setBackground(new Color(20, 22, 32));
         statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(40, 45, 65)));
-        JLabel portLabel = new JLabel("IMAP  Port:" + PORT + "   MySQL:mailserver   Logs:logs/imap_events.log");
+        JLabel portLabel = new JLabel("IMAP  Port:" + port + "   MySQL:mailserver   Logs:logs/imap_events.log");
         portLabel.setForeground(new Color(70, 85, 120));
         portLabel.setFont(new Font("Monospaced", Font.PLAIN, 11));
         statusBar.add(portLabel);
@@ -93,7 +113,7 @@ public class ImapServerGUI {
         clearButton.addActionListener(e -> logArea.setText(""));
 
         frame.setVisible(true);
-        log("IMAP GUI prêt. Cliquez sur Démarrer.");
+        log("IMAP GUI prêt sur le port " + port + ". Cliquez sur Démarrer.");
     }
 
     private JButton styledButton(String text, Color accent) {
@@ -141,8 +161,8 @@ public class ImapServerGUI {
 
         new Thread(() -> {
             try {
-                serverSocket = new ServerSocket(PORT);
-                log("Serveur IMAP démarré sur le port " + PORT);
+                serverSocket = new ServerSocket(port);
+                log("Serveur IMAP démarré sur le port " + port);
                 while (running) {
                     try {
                         Socket client = serverSocket.accept();
@@ -186,10 +206,6 @@ public class ImapServerGUI {
 
 // ════════════════════════════════════════════════════════════════════════════
 // GUIImapSession — one thread per connected client
-// Fixes:
-//   1. All commands echo back the CLIENT's tag, not a hardcoded "a1".
-//   2. FETCH handles BODY.PEEK[HEADER.FIELDS (...)] used by RestApiServer.
-//   3. parseSeqSet uses safeInt() to avoid NumberFormatException crashes.
 // ════════════════════════════════════════════════════════════════════════════
 class GUIImapSession extends Thread {
 
@@ -206,7 +222,7 @@ class GUIImapSession extends Thread {
     private State state = State.NOT_AUTHENTICATED;
 
     private String        username;
-    private List<MailMsg> messages    = new ArrayList<>();
+    private List<GUIImapSession.MailMsg> messages    = new ArrayList<>();
     private Set<Integer>  deletedSeqs = new TreeSet<>();
     private Set<Integer>  seenSeqs    = new TreeSet<>();
 
@@ -217,15 +233,8 @@ class GUIImapSession extends Thread {
         return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
     }
 
-    // ── Auth ──────────────────────────────────────────────────────────────────
+    // ── Auth — DB only, no RMI dependency ────────────────────────────────
     private boolean authenticate(String user, String cred) {
-        try {
-            java.rmi.registry.Registry reg =
-                java.rmi.registry.LocateRegistry.getRegistry("localhost", 1099);
-            org.example.auth.AuthService auth =
-                (org.example.auth.AuthService) reg.lookup("AuthService");
-            if (auth.validateToken(cred) && user.equals(auth.getUserFromToken(cred))) return true;
-        } catch (Exception ignored) {}
         try (Connection c = conn();
              PreparedStatement ps = c.prepareStatement(
                  "SELECT password_hash FROM users WHERE username=? AND status=TRUE")) {
@@ -236,7 +245,7 @@ class GUIImapSession extends Thread {
         return false;
     }
 
-    // ── Mailbox ───────────────────────────────────────────────────────────────
+    // ── Mailbox ───────────────────────────────────────────────────────────
     private void loadMailbox() {
         messages.clear(); deletedSeqs.clear(); seenSeqs.clear();
         try (Connection c = conn();
@@ -274,7 +283,7 @@ class GUIImapSession extends Thread {
         } catch (SQLException e) { gui.log(cid() + " deleteEmail error: " + e.getMessage()); }
     }
 
-    // ── Main loop ─────────────────────────────────────────────────────────────
+    // ── Main loop ─────────────────────────────────────────────────────────
     @Override
     public void run() {
         try {
@@ -286,7 +295,7 @@ class GUIImapSession extends Thread {
                 gui.log(cid() + " C: " + line);
                 String[] parts = line.split(" ", 3);
                 if (parts.length < 2) { send("* BAD Empty command"); continue; }
-                String tag  = parts[0];           // ← always from the client
+                String tag  = parts[0];
                 String cmd  = parts[1].toUpperCase();
                 String args = parts.length > 2 ? parts[2] : "";
                 switch (cmd) {
@@ -314,7 +323,7 @@ class GUIImapSession extends Thread {
         }
     }
 
-    // ── Commands ──────────────────────────────────────────────────────────────
+    // ── Commands ──────────────────────────────────────────────────────────
 
     private void cmdLogin(String tag, String args) {
         if (state != State.NOT_AUTHENTICATED) { send(tag + " BAD Already authenticated"); return; }
@@ -358,26 +367,19 @@ class GUIImapSession extends Thread {
 
     private void cmdFetch(String tag, String args) {
         if (state != State.SELECTED) { send(tag + " BAD No mailbox selected"); return; }
-
         int spaceIdx = args.indexOf(' ');
         if (spaceIdx < 0) { send(tag + " BAD Syntax error"); return; }
         String seqPart   = args.substring(0, spaceIdx).trim();
         String itemsPart = args.substring(spaceIdx + 1).trim();
         String itemsUp   = itemsPart.toUpperCase();
-
         List<Integer> seqs = parseSeqSet(seqPart);
-
         for (int seq : seqs) {
             if (seq < 1 || seq > messages.size()) continue;
             MailMsg m       = messages.get(seq - 1);
             boolean wasSeen = seenSeqs.contains(seq);
             StringBuilder resp = new StringBuilder("* " + seq + " FETCH (");
-
-            // FLAGS
             if (itemsUp.contains("FLAGS"))
                 resp.append("FLAGS (").append(buildFlags(seq)).append(") ");
-
-            // Full message
             if (itemsUp.contains("BODY[]") || itemsUp.contains("RFC822")) {
                 String raw = fmtFull(m);
                 resp.append("BODY[] {").append(raw.length()).append("}\r\n").append(raw);
@@ -386,51 +388,35 @@ class GUIImapSession extends Thread {
                     send("* " + seq + " FETCH (FLAGS (" + buildFlags(seq) + "))");
                 }
             }
-
-            // BODY[HEADER] / BODY.PEEK[HEADER]
             if (itemsUp.contains("BODY[HEADER]") || itemsUp.contains("BODY.PEEK[HEADER]")) {
                 String hdr = "From: " + m.sender + "\r\nSubject: " + m.subject
                            + "\r\nDate: " + m.date + "\r\n\r\n";
                 resp.append("BODY[HEADER] {").append(hdr.length()).append("}\r\n").append(hdr);
             }
-
-            // BODY[HEADER.FIELDS (...)] / BODY.PEEK[HEADER.FIELDS (...)]
             if (itemsUp.contains("BODY[HEADER.FIELDS") || itemsUp.contains("BODY.PEEK[HEADER.FIELDS")) {
-                // Extract field names between the inner parentheses
                 int lp = itemsPart.indexOf('(');
                 int rp = itemsPart.lastIndexOf(')');
                 String fieldList = (lp >= 0 && rp > lp)
                     ? itemsPart.substring(lp + 1, rp).toUpperCase() : "";
-
                 StringBuilder hdr = new StringBuilder();
                 if (fieldList.contains("FROM"))    hdr.append("From: ").append(m.sender).append("\r\n");
                 if (fieldList.contains("TO"))      hdr.append("To: ").append(m.recipient).append("\r\n");
                 if (fieldList.contains("SUBJECT")) hdr.append("Subject: ").append(m.subject).append("\r\n");
                 if (fieldList.contains("DATE"))    hdr.append("Date: ").append(m.date).append("\r\n");
                 hdr.append("\r\n");
-
                 resp.append("BODY[HEADER.FIELDS (").append(fieldList).append(")] {")
                     .append(hdr.length()).append("}\r\n").append(hdr);
             }
-
-            // BODY[TEXT]
             if (itemsUp.contains("BODY[TEXT]"))
                 resp.append("BODY[TEXT] {").append(m.content.length()).append("}\r\n").append(m.content);
-
-            // RFC822.SIZE
             if (itemsUp.contains("RFC822.SIZE"))
                 resp.append("RFC822.SIZE ").append(fmtFull(m).length()).append(" ");
-
-            // ENVELOPE
             if (itemsUp.contains("ENVELOPE"))
                 resp.append("ENVELOPE (\"").append(m.date).append("\" \"").append(m.subject)
                     .append("\" ((NIL NIL \"").append(m.sender)
                     .append("\" NIL)) NIL NIL NIL NIL NIL NIL) ");
-
-            // INTERNALDATE
             if (itemsUp.contains("INTERNALDATE"))
                 resp.append("INTERNALDATE \"").append(m.date).append("\" ");
-
             resp.append(")");
             send(resp.toString().trim());
             gui.log(cid() + " FETCH seq#" + seq + " — " + m.subject);
@@ -525,7 +511,7 @@ class GUIImapSession extends Thread {
         try { socket.close(); } catch (IOException ignored) {}
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // ── Helpers ───────────────────────────────────────────────────────────
 
     private void send(String msg) { gui.log(cid() + " S: " + msg); out.println(msg); }
 
@@ -566,7 +552,7 @@ class GUIImapSession extends Thread {
         try { return Integer.parseInt(s.trim()); } catch (Exception e) { return -1; }
     }
 
-    // ── MailMsg ───────────────────────────────────────────────────────────────
+    // ── MailMsg ───────────────────────────────────────────────────────────
 
     static class MailMsg {
         int    id;

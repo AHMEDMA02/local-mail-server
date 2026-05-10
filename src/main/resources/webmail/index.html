@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --panel: #ffffff;
+    --line: #dde3ea;
+    --text: #1f1f1f;
+    --muted: #5f6368;
+    --accent: #0b57d0;
+    --accent-soft: #d3e3fd;
+    --danger: #d93025;
+    --shadow: 0 14px 32px rgba(32, 33, 36, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    overflow: hidden;
+  }
+
+  button, input, textarea {
+    font: inherit;
+  }
+
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+      radial-gradient(circle at top left, rgba(11, 87, 208, 0.12), transparent 30%),
+      linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+    z-index: 30;
+  }
+
+  .login-screen.hidden {
+    display: none;
+  }
+
+  .login-card {
+    width: min(360px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .login-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .login-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 600;
+  }
+
+  .login-subtitle {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.5;
+    font-size: 0.95rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 8px;
+  }
+
+  .field label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .field input,
+  .compose-form input,
+  .compose-form textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+  }
+
+  .field input:focus,
+  .compose-form input:focus,
+  .compose-form textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .primary-btn,
+  .ghost-btn,
+  .danger-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .primary-btn {
+    background: var(--accent);
+    color: white;
+  }
+
+  .ghost-btn {
+    background: #eef3fd;
+    color: var(--accent);
+  }
+
+  .danger-btn {
+    background: #fce8e6;
+    color: var(--danger);
+  }
+
+  .error-box {
+    display: none;
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: #fce8e6;
+    color: var(--danger);
+    font-size: 0.92rem;
+  }
+
+  .error-box.show {
+    display: block;
+  }
+
+  .app {
+    display: none;
+    height: 100vh;
+    grid-template-columns: 220px minmax(320px, 420px) 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .app.active {
+    display: grid;
+  }
+
+  .sidebar,
+  .list-panel,
+  .reader-panel,
+  .compose-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sidebar h1 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .sidebar p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .nav-item {
+    border: none;
+    background: transparent;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .nav-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+  }
+
+  .sidebar-footer button {
+    width: 100%;
+  }
+
+  .list-panel,
+  .reader-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .panel-head h2,
+  .panel-head h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .subtle {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .message-list {
+    flex: 1;
+    overflow: auto;
+    padding: 10px;
+    display: grid;
+    gap: 8px;
+  }
+
+  .message-item {
+    border: 1px solid transparent;
+    border-radius: 18px;
+    padding: 14px 16px;
+    background: #fff;
+    cursor: pointer;
+    display: grid;
+    gap: 6px;
+  }
+
+  .message-item:hover {
+    border-color: var(--line);
+  }
+
+  .message-item.active {
+    background: #eef4ff;
+    border-color: #c6dafc;
+  }
+
+  .message-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sender {
+    font-weight: 700;
+    font-size: 0.96rem;
+  }
+
+  .subject {
+    font-weight: 600;
+  }
+
+  .date {
+    color: var(--muted);
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  .unread {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 auto;
+  }
+
+  .message-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .reader-content {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+  }
+
+  .reader-empty {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    color: var(--muted);
+    padding: 24px;
+  }
+
+  .reader-mail {
+    display: grid;
+    gap: 18px;
+  }
+
+  .reader-mail h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+
+  .mail-info {
+    display: grid;
+    gap: 10px;
+    color: var(--muted);
+  }
+
+  .mail-body {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    font-size: 0.98rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .compose-modal {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(32, 33, 36, 0.2);
+    z-index: 20;
+  }
+
+  .compose-modal.open {
+    display: flex;
+  }
+
+  .compose-box {
+    width: min(620px, 100%);
+    overflow: hidden;
+  }
+
+  .compose-form {
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .compose-form textarea {
+    min-height: 240px;
+    resize: vertical;
+    line-height: 1.6;
+  }
+
+  .compose-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .compose-status {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .loading {
+    position: fixed;
+    inset: 0;
+    display: none;
+    place-items: center;
+    background: rgba(246, 248, 252, 0.5);
+    z-index: 25;
+  }
+
+  .loading.on {
+    display: grid;
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 4px solid #d3e3fd;
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+  }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: #202124;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 16px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: 0.18s ease;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .toast.error {
+    background: var(--danger);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (max-width: 980px) {
+    body {
+      overflow: auto;
+    }
+
+    .app {
+      min-height: 100vh;
+      height: auto;
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">MailLab</div>
+      <div>
+        <h1 class="login-title">Sign in</h1>
+        <p class="login-subtitle">Access your inbox and send a new message.</p>
+      </div>
+      <div class="field">
+        <label for="login-user">Email</label>
+        <input id="login-user" type="text" placeholder="receiver@example.com" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="login-pass">Password</label>
+        <input id="login-pass" type="password" placeholder="Password" autocomplete="current-password">
+      </div>
+      <div id="login-error" class="error-box"></div>
+      <button id="login-btn" class="primary-btn" onclick="doLogin()">Sign in</button>
+    </div>
+  </section>
+
+  <main id="app" class="app">
+    <aside class="sidebar">
+      <div>
+        <h1>MailLab</h1>
+        <p id="current-user">Inbox</p>
+      </div>
+      <button class="primary-btn" onclick="openCompose()">New message</button>
+      <button id="nav-inbox" class="nav-item active" onclick="loadInbox()">Inbox</button>
+      <div class="sidebar-footer">
+        <button class="ghost-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <section class="list-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Inbox</h2>
+          <div id="inbox-subtitle" class="subtle">Loading messages...</div>
+        </div>
+        <button class="ghost-btn" onclick="loadInbox()">Refresh</button>
+      </div>
+      <div id="message-list" class="message-list"></div>
+    </section>
+
+    <section class="reader-panel">
+      <div class="panel-head">
+        <h3>Message</h3>
+        <div style="display:flex; gap:10px;">
+          <button class="ghost-btn" onclick="replyToCurrent()">Reply</button>
+          <button class="danger-btn" onclick="deleteCurrentEmail()">Delete</button>
+        </div>
+      </div>
+      <div id="reader-content" class="reader-content"></div>
+    </section>
+  </main>
+
+  <section id="compose-modal" class="compose-modal" onclick="closeCompose(event)">
+    <div class="compose-box">
+      <div class="panel-head">
+        <h3>New message</h3>
+        <button class="ghost-btn" onclick="forceCloseCompose()">Close</button>
+      </div>
+      <div class="compose-form">
+        <input id="compose-to" type="email" placeholder="To">
+        <input id="compose-subject" type="text" placeholder="Subject">
+        <textarea id="compose-body" placeholder="Write your message"></textarea>
+        <div class="compose-actions">
+          <div id="compose-status" class="compose-status">Ready to send.</div>
+          <button id="send-btn" class="primary-btn" onclick="doSend()">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+  const API_BASE = "/api";
+  const STORAGE_TOKEN = "mail_lab_token";
+  const STORAGE_USER = "mail_lab_user";
+
+  let token = localStorage.getItem(STORAGE_TOKEN);
+  let currentUser = localStorage.getItem(STORAGE_USER);
+  let emails = [];
+  let currentEmail = null;
+  let currentEmailId = null;
+  let toastTimer = null;
+
+  window.addEventListener("load", async () => {
+    bindLoginKeys();
+    document.getElementById("reader-content").innerHTML = renderEmptyReader();
+
+    if (token) {
+      await validateSession();
+    }
+  });
+
+  function bindLoginKeys() {
+    ["login-user", "login-pass"].forEach((id) => {
+      document.getElementById(id).addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          doLogin();
+        }
+      });
+    });
+  }
+
+  async function validateSession() {
+    try {
+      const me = await apiFetch("GET", "/me");
+      enterApp(me.username);
+    } catch (error) {
+      clearSession();
+      showLogin();
+    }
+  }
+
+  async function doLogin() {
+    const user = document.getElementById("login-user").value.trim();
+    const pass = document.getElementById("login-pass").value;
+    const button = document.getElementById("login-btn");
+
+    if (!user || !pass) {
+      showLoginError("Enter your email and password.");
+      return;
+    }
+
+    hideLoginError();
+    button.disabled = true;
+    button.textContent = "Signing in...";
+
+    try {
+      const body = formEncode({ username: user, password: pass });
+      const data = await apiFetch("POST", "/login", body, false);
+      token = data.token;
+      currentUser = data.username;
+      localStorage.setItem(STORAGE_TOKEN, token);
+      localStorage.setItem(STORAGE_USER, currentUser);
+      document.getElementById("login-pass").value = "";
+      enterApp(currentUser);
+    } catch (error) {
+      showLoginError(error.message || "Login failed.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Sign in";
+    }
+  }
+
+  function showLoginError(message) {
+    const box = document.getElementById("login-error");
+    box.textContent = message;
+    box.classList.add("show");
+  }
+
+  function hideLoginError() {
+    document.getElementById("login-error").classList.remove("show");
+  }
+
+  function enterApp(username) {
+    currentUser = username;
+    document.getElementById("current-user").textContent = username;
+    document.getElementById("login-screen").classList.add("hidden");
+    document.getElementById("app").classList.add("active");
+    loadInbox();
+  }
+
+  function showLogin() {
+    document.getElementById("login-screen").classList.remove("hidden");
+    document.getElementById("app").classList.remove("active");
+    document.getElementById("reader-content").innerHTML = renderEmptyReader();
+  }
+
+  function clearSession() {
+    token = null;
+    currentUser = null;
+    currentEmail = null;
+    currentEmailId = null;
+    localStorage.removeItem(STORAGE_TOKEN);
+    localStorage.removeItem(STORAGE_USER);
+  }
+
+  async function doLogout() {
+    try {
+      if (token) {
+        await apiFetch("POST", "/logout");
+      }
+    } catch (error) {
+    } finally {
+      clearSession();
+      emails = [];
+      renderInbox();
+      showLogin();
+      toast("Logged out.");
+    }
+  }
+
+  async function loadInbox() {
+    setLoading(true);
+    try {
+      emails = await apiFetch("GET", "/inbox");
+      renderInbox();
+
+      if (emails.length === 0) {
+        currentEmail = null;
+        currentEmailId = null;
+        document.getElementById("reader-content").innerHTML = renderEmptyReader("No messages yet.");
+      } else if (!currentEmailId || !emails.some((mail) => mail.id === currentEmailId)) {
+        await openEmail(emails[0].id, false);
+      } else {
+        highlightSelected();
+      }
+    } catch (error) {
+      toast("Inbox error: " + error.message, true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function renderInbox() {
+    const host = document.getElementById("message-list");
+    const unread = emails.filter((email) => !email.read).length;
+    document.getElementById("inbox-subtitle").textContent =
+      emails.length + " message(s)" + (unread ? " • " + unread + " unread" : "");
+
+    if (emails.length === 0) {
+      host.innerHTML = '<div class="reader-empty">Your inbox is empty.</div>';
+      return;
+    }
+
+    host.innerHTML = emails.map((email) => `
+      <article class="message-item${email.id === currentEmailId ? " active" : ""}" data-id="${email.id}" onclick="openEmail(${email.id})">
+        <div class="message-top">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${email.read ? "" : '<span class="unread"></span>'}
+            <span class="sender">${escapeHtml(email.sender || "Unknown sender")}</span>
+          </div>
+          <span class="date">${escapeHtml(formatDate(email.date))}</span>
+        </div>
+        <div class="subject">${escapeHtml(email.subject || "(no subject)")}</div>
+        <div class="message-meta">${email.read ? "Read" : "Unread"}</div>
+      </article>
+    `).join("");
+  }
+
+  async function openEmail(id, showSpinner = true) {
+    if (showSpinner) {
+      setLoading(true);
+    }
+
+    try {
+      const data = await apiFetch("GET", "/email?id=" + encodeURIComponent(id));
+      currentEmailId = id;
+      currentEmail = data;
+
+      const local = emails.find((email) => email.id === id);
+      if (local) {
+        local.read = true;
+      }
+
+      document.getElementById("reader-content").innerHTML = `
+        <div class="reader-mail">
+          <h1>${escapeHtml(data.subject || "(no subject)")}</h1>
+          <div class="mail-info">
+            <div><strong>From:</strong> ${escapeHtml(data.sender || "--")}</div>
+            <div><strong>To:</strong> ${escapeHtml(data.to || currentUser || "--")}</div>
+            <div><strong>Date:</strong> ${escapeHtml(formatDate(data.date))}</div>
+          </div>
+          <div class="mail-body">${escapeHtml(data.content || "")}</div>
+        </div>
+      `;
+
+      renderInbox();
+      highlightSelected();
+    } catch (error) {
+      toast("Message error: " + error.message, true);
+    } finally {
+      if (showSpinner) {
+        setLoading(false);
+      }
+    }
+  }
+
+  function highlightSelected() {
+    document.querySelectorAll(".message-item").forEach((node) => {
+      node.classList.toggle("active", node.dataset.id === String(currentEmailId));
+    });
+  }
+
+  async function deleteCurrentEmail() {
+    if (!currentEmailId) {
+      toast("Open a message first.", true);
+      return;
+    }
+
+    if (!window.confirm("Delete this message?")) {
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await apiFetch("DELETE", "/email?id=" + encodeURIComponent(currentEmailId));
+      emails = emails.filter((email) => email.id !== currentEmailId);
+      currentEmailId = null;
+      currentEmail = null;
+      renderInbox();
+
+      if (emails.length > 0) {
+        await openEmail(emails[0].id, false);
+      } else {
+        document.getElementById("reader-content").innerHTML = renderEmptyReader("Your inbox is empty.");
+      }
+
+      toast("Message deleted.");
+    } catch (error) {
+      toast("Delete error: " + error.message, true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function replyToCurrent() {
+    if (!currentEmail) {
+      toast("Open a message first.", true);
+      return;
+    }
+
+    document.getElementById("compose-to").value = currentEmail.sender || "";
+    document.getElementById("compose-subject").value = /^Re:/i.test(currentEmail.subject || "")
+      ? (currentEmail.subject || "")
+      : "Re: " + (currentEmail.subject || "");
+    document.getElementById("compose-body").value = "";
+    openCompose();
+  }
+
+  function openCompose() {
+    document.getElementById("compose-modal").classList.add("open");
+  }
+
+  function closeCompose(event) {
+    if (event.target.id === "compose-modal") {
+      forceCloseCompose();
+    }
+  }
+
+  function forceCloseCompose() {
+    document.getElementById("compose-modal").classList.remove("open");
+  }
+
+  async function doSend() {
+    const to = document.getElementById("compose-to").value.trim();
+    const subject = document.getElementById("compose-subject").value.trim();
+    const body = document.getElementById("compose-body").value.trim();
+    const button = document.getElementById("send-btn");
+    const status = document.getElementById("compose-status");
+
+    if (!to || !body) {
+      toast("Recipient and message are required.", true);
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+    status.textContent = "Sending message...";
+
+    try {
+      const payload = formEncode({
+        to,
+        subject: subject || "(no subject)",
+        body
+      });
+      const result = await apiFetch("POST", "/send", payload);
+      status.textContent = "Sent to " + result.to;
+      document.getElementById("compose-to").value = "";
+      document.getElementById("compose-subject").value = "";
+      document.getElementById("compose-body").value = "";
+      forceCloseCompose();
+      toast("Message sent.");
+      loadInbox();
+    } catch (error) {
+      status.textContent = "Send failed.";
+      toast("Send error: " + error.message, true);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send";
+    }
+  }
+
+  async function apiFetch(method, path, body = null, auth = true) {
+    const headers = {};
+    if (auth && token) {
+      headers["X-Token"] = token;
+    }
+    if (body !== null) {
+      headers["Content-Type"] = "application/x-www-form-urlencoded";
+    }
+
+    const response = await fetch(API_BASE + path, {
+      method,
+      headers,
+      body
+    });
+
+    let data = {};
+    try {
+      data = await response.json();
+    } catch (error) {
+    }
+
+    if (response.status === 401 && auth) {
+      clearSession();
+      showLogin();
+      throw new Error("Session expired.");
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed.");
+    }
+
+    return data;
+  }
+
+  function formEncode(values) {
+    return Object.entries(values)
+      .map(([key, value]) => encodeURIComponent(key) + "=" + encodeURIComponent(value))
+      .join("&");
+  }
+
+  function renderEmptyReader(message = "Select a message from your inbox.") {
+    return `<div class="reader-empty">${escapeHtml(message)}</div>`;
+  }
+
+  function setLoading(on) {
+    document.getElementById("loading").classList.toggle("on", on);
+  }
+
+  function toast(message, isError = false) {
+    const node = document.getElementById("toast");
+    node.textContent = message;
+    node.className = "toast show" + (isError ? " error" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      node.className = "toast";
+    }, 2800);
+  }
+
+  function formatDate(value) {
+    if (!value) {
+      return "--";
+    }
+
+    const parsed = new Date(String(value).replace(" ", "T"));
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleString();
+    }
+
+    return String(value);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+</script>
+</body>
+</html>

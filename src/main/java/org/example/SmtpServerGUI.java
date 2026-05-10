@@ -1,5 +1,4 @@
 package org.example;
-
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
@@ -12,11 +11,11 @@ import java.util.List;
 
 /**
  * SMTP Server GUI – wraps the MySQL-backed SmtpServer logic.
- * Delegates all protocol handling to SmtpSession (already updated).
- * This class only provides the Swing log window + start/stop control.
+ * Usage:
+ *   java org.example.SmtpServerGUI        → uses default port 25
+ *   java org.example.SmtpServerGUI 2501   → uses port 2501
  */
 public class SmtpServerGUI {
-
     private JFrame      frame;
     private JTextArea   logArea;
     private JButton     startButton, stopButton, clearButton;
@@ -28,15 +27,34 @@ public class SmtpServerGUI {
     private final List<Socket> clients = Collections.synchronizedList(new ArrayList<>());
     private PrintWriter logFile;
 
-    private static final int PORT = 25;
+    private static final int DEFAULT_PORT = 25;
+    private final int port; // resolved at construction time
 
+    // ── Entry point ───────────────────────────────────────────────────────
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new SmtpServerGUI().createGUI());
+        int resolvedPort = DEFAULT_PORT;
+        if (args.length > 0) {
+            try {
+                resolvedPort = Integer.parseInt(args[0].trim());
+                if (resolvedPort < 1 || resolvedPort > 65535) {
+                    System.err.println("Port out of range (1-65535): " + args[0] + " — using default " + DEFAULT_PORT);
+                    resolvedPort = DEFAULT_PORT;
+                }
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid port argument: " + args[0] + " — using default " + DEFAULT_PORT);
+            }
+        }
+        final int finalPort = resolvedPort;
+        SwingUtilities.invokeLater(() -> new SmtpServerGUI(finalPort).createGUI());
+    }
+
+    public SmtpServerGUI(int port) {
+        this.port = port;
     }
 
     // ── GUI construction ──────────────────────────────────────────────────
     private void createGUI() {
-        frame = new JFrame("SMTP Server — Administration");
+        frame = new JFrame("SMTP Server — Administration  [Port " + port + "]");
         frame.setSize(860, 560);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout(0, 0));
@@ -85,7 +103,10 @@ public class SmtpServerGUI {
         JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 3));
         statusBar.setBackground(new Color(20, 22, 32));
         statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(40, 45, 65)));
-        JLabel portLabel = new JLabel("SMTP  Port:" + PORT + "   MySQL:mailserver   Logs:logs/smtp_events.log");
+
+        JLabel portLabel = new JLabel(
+            "SMTP  Port:" + port + "   MySQL:mailserver   Logs:logs/smtp_events.log"
+        );
         portLabel.setForeground(new Color(70, 85, 120));
         portLabel.setFont(new Font("Monospaced", Font.PLAIN, 11));
         statusBar.add(portLabel);
@@ -99,7 +120,7 @@ public class SmtpServerGUI {
         clearButton.addActionListener(e -> logArea.setText(""));
 
         frame.setVisible(true);
-        log("SMTP GUI prêt. Cliquez sur Démarrer.");
+        log("SMTP GUI prêt sur le port " + port + ". Cliquez sur Démarrer.");
     }
 
     private void applyDarkTheme() {
@@ -128,7 +149,6 @@ public class SmtpServerGUI {
         String time = new SimpleDateFormat("HH:mm:ss").format(new Date());
         String full = "[" + time + "] [SMTP] " + message;
         SwingUtilities.invokeLater(() -> {
-            // Color coding
             logArea.append(full + "\n");
             logArea.setCaretPosition(logArea.getDocument().getLength());
         });
@@ -141,7 +161,10 @@ public class SmtpServerGUI {
 
         // Init MySQL driver
         try { Class.forName("com.mysql.cj.jdbc.Driver"); }
-        catch (ClassNotFoundException e) { log("ERREUR: Driver MySQL introuvable: " + e.getMessage()); return; }
+        catch (ClassNotFoundException e) {
+            log("ERREUR: Driver MySQL introuvable: " + e.getMessage());
+            return;
+        }
 
         running = true;
         startButton.setEnabled(false);
@@ -153,18 +176,19 @@ public class SmtpServerGUI {
         try {
             new File("logs").mkdirs();
             logFile = new PrintWriter(new FileWriter("logs/smtp_events.log", true), true);
-        } catch (IOException e) { log("Impossible de créer le fichier log: " + e.getMessage()); }
+        } catch (IOException e) {
+            log("Impossible de créer le fichier log: " + e.getMessage());
+        }
 
         new Thread(() -> {
             try {
-                serverSocket = new ServerSocket(PORT);
-                log("Serveur SMTP démarré sur le port " + PORT);
+                serverSocket = new ServerSocket(port);
+                log("Serveur SMTP démarré sur le port " + port);
                 while (running) {
                     try {
                         Socket client = serverSocket.accept();
                         addClient(client);
                         log("Connexion entrante: " + client.getRemoteSocketAddress());
-                        // Delegate to the updated SmtpSession (MySQL-backed)
                         new GUISmtpSession(client, this).start();
                     } catch (SocketException e) { if (!running) break; }
                 }
@@ -184,6 +208,7 @@ public class SmtpServerGUI {
             clientCount = 0;
             updateClientLabel();
         } catch (IOException e) { log("Erreur lors de l'arrêt: " + e.getMessage()); }
+
         startButton.setEnabled(true);
         stopButton.setEnabled(false);
         statusLabel.setText("●  Arrêté");
@@ -196,20 +221,22 @@ public class SmtpServerGUI {
         clients.add(c); clientCount++; totalSessions++;
         updateClientLabel();
     }
+
     public void removeClient(Socket c) {
         clients.remove(c); clientCount = Math.max(0, clientCount - 1);
         updateClientLabel();
     }
+
     private void updateClientLabel() {
         SwingUtilities.invokeLater(() ->
             clientLabel.setText("  Clients: " + clientCount + "   Sessions: " + totalSessions));
     }
+
     public boolean isRunning() { return running; }
 }
 
-// ── GUI-aware SMTP session (wraps SmtpServer.SmtpSession logic) ───────────
+// ── GUI-aware SMTP session ────────────────────────────────────────────────
 class GUISmtpSession extends Thread {
-
     private final Socket socket;
     private final SmtpServerGUI gui;
     private BufferedReader in;
@@ -217,14 +244,12 @@ class GUISmtpSession extends Thread {
 
     private enum State { CONNECTED, GREETED, MAIL, RCPT, DATA }
     private State state = State.CONNECTED;
-
     private String sender;
     private final List<String> recipients = new ArrayList<>();
     private String subject  = "(no subject)";
     private final StringBuilder dataBuffer = new StringBuilder();
     private boolean inHeaders = true;
 
-    // Reuse DB config from SmtpServer
     private static final String DB_URL  = "jdbc:mysql://localhost:3306/mailserver";
     private static final String DB_USER = "root";
     private static final String DB_PASS = "";
@@ -243,7 +268,10 @@ class GUISmtpSession extends Thread {
                  "SELECT id FROM users WHERE username=? AND status=TRUE")) {
             ps.setString(1, email);
             return ps.executeQuery().next();
-        } catch (java.sql.SQLException e) { gui.log("DB userExists error: " + e.getMessage()); return false; }
+        } catch (java.sql.SQLException e) {
+            gui.log("DB userExists error: " + e.getMessage());
+            return false;
+        }
     }
 
     private void storeEmail(String body) {
@@ -284,7 +312,8 @@ class GUISmtpSession extends Thread {
                         String s = line.startsWith("..") ? line.substring(1) : line;
                         if (inHeaders) {
                             if (s.isEmpty()) inHeaders = false;
-                            else if (s.toLowerCase().startsWith("subject:")) subject = s.substring(8).trim();
+                            else if (s.toLowerCase().startsWith("subject:"))
+                                subject = s.substring(8).trim();
                         } else { dataBuffer.append(s).append("\r\n"); }
                     }
                     continue;
@@ -297,7 +326,11 @@ class GUISmtpSession extends Thread {
                     case "MAIL": handleMail(arg); break;
                     case "RCPT": handleRcpt(arg); break;
                     case "DATA": handleData();    break;
-                    case "RSET": sender = null; recipients.clear(); state = State.GREETED; send("250 2.0.0 Reset OK"); break;
+                    case "RSET":
+                        sender = null; recipients.clear();
+                        state = State.GREETED;
+                        send("250 2.0.0 Reset OK");
+                        break;
                     case "NOOP": send("250 2.0.0 OK"); break;
                     case "QUIT": send("221 2.0.0 Bye"); socket.close(); return;
                     default:     send("500 5.5.1 Command not recognized");
@@ -316,6 +349,7 @@ class GUISmtpSession extends Thread {
         send("250-SIZE 10240000");
         send("250 8BITMIME");
     }
+
     private void handleMail(String arg) {
         if (state != State.GREETED) { send("503 5.5.1 Send EHLO first"); return; }
         String email = extractEmail(arg.toUpperCase().startsWith("FROM:") ? arg.substring(5) : arg);
@@ -325,6 +359,7 @@ class GUISmtpSession extends Thread {
         send("250 2.1.0 Sender OK");
         gui.log(cid() + " MAIL FROM: " + email);
     }
+
     private void handleRcpt(String arg) {
         if (state != State.MAIL && state != State.RCPT) { send("503 5.5.1 Send MAIL FROM first"); return; }
         String email = extractEmail(arg.toUpperCase().startsWith("TO:") ? arg.substring(3) : arg);
@@ -333,14 +368,17 @@ class GUISmtpSession extends Thread {
         send("250 2.1.5 Recipient OK");
         gui.log(cid() + " RCPT TO: " + email);
     }
+
     private void handleData() {
         if (state != State.RCPT) { send("503 5.5.1 Need RCPT first"); return; }
         state = State.DATA;
         send("354 End data with <CR LF>.<CR LF>");
     }
+
     private void send(String msg) { gui.log(cid() + " S: " + msg); out.println(msg); }
+
     private String extractEmail(String input) {
-        input = input.replaceAll("[<>\\s]","");
+        input = input.replaceAll("[<>\\s]", "");
         return input.contains("@") ? input : null;
     }
 }

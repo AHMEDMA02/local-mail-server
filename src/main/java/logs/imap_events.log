@@ -52,3 +52,84 @@ Date: 2026-04-13 08:58:15.0
 [09:28:28] [IMAP] /127.0.0.1:54760 S: T4 OK LOGOUT completed
 [09:28:28] [IMAP] /127.0.0.1:54760 Disconnected: alice@example.com
 [09:31:18] [IMAP] Serveur IMAP arrêté.
+[10:03:24] [IMAP] Serveur IMAP démarré sur le port 143
+[10:03:57] [IMAP] Connexion: /127.0.0.1:63573
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * OK IMAP4rev1 Service Ready
+[10:03:57] [IMAP] /127.0.0.1:63573 C: T1 LOGIN bob@example.com password456
+[10:03:57] [IMAP] /127.0.0.1:63573 Authenticated: bob@example.com
+[10:03:57] [IMAP] /127.0.0.1:63573 S: T1 OK LOGIN completed
+[10:03:57] [IMAP] /127.0.0.1:63573 C: T2 SELECT INBOX
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * 3 EXISTS
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * 0 RECENT
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * OK [UNSEEN 3] First unseen
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * FLAGS (\Seen \Deleted \Answered \Flagged \Draft)
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * OK [PERMANENTFLAGS (\Seen \Deleted)] Permanent flags
+[10:03:57] [IMAP] /127.0.0.1:63573 S: T2 OK [READ-WRITE] SELECT completed
+[10:03:57] [IMAP] /127.0.0.1:63573 SELECT INBOX — 3 messages
+[10:03:57] [IMAP] /127.0.0.1:63573 C: T3 FETCH 1:* (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * 1 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {75}
+From: alice@example.com
+Subject: hi again
+Date: 2026-04-13 08:31:43.0
+
+)
+[10:03:57] [IMAP] /127.0.0.1:63573 FETCH seq#1 — hi again
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * 2 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {72}
+From: alice@example.com
+Subject: test6
+Date: 2026-04-13 09:07:08.0
+
+)
+[10:03:57] [IMAP] /127.0.0.1:63573 FETCH seq#2 — test6
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * 3 FETCH (FLAGS () BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {76}
+From: alice@example.com
+Subject: finaltest
+Date: 2026-04-13 09:29:02.0
+
+)
+[10:03:57] [IMAP] /127.0.0.1:63573 FETCH seq#3 — finaltest
+[10:03:57] [IMAP] /127.0.0.1:63573 S: T3 OK FETCH completed
+[10:03:57] [IMAP] /127.0.0.1:63573 C: T4 LOGOUT
+[10:03:57] [IMAP] /127.0.0.1:63573 S: * BYE IMAP4rev1 Server logging out
+[10:03:57] [IMAP] /127.0.0.1:63573 S: T4 OK LOGOUT completed
+[10:03:57] [IMAP] /127.0.0.1:63573 Disconnected: bob@example.com
+[10:04:00] [IMAP] Connexion: /127.0.0.1:64027
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * OK IMAP4rev1 Service Ready
+[10:04:00] [IMAP] /127.0.0.1:64027 C: T1 LOGIN bob@example.com password456
+[10:04:00] [IMAP] /127.0.0.1:64027 Authenticated: bob@example.com
+[10:04:00] [IMAP] /127.0.0.1:64027 S: T1 OK LOGIN completed
+[10:04:00] [IMAP] /127.0.0.1:64027 C: T2 SELECT INBOX
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * 3 EXISTS
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * 0 RECENT
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * OK [UNSEEN 3] First unseen
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * FLAGS (\Seen \Deleted \Answered \Flagged \Draft)
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * OK [PERMANENTFLAGS (\Seen \Deleted)] Permanent flags
+[10:04:00] [IMAP] /127.0.0.1:64027 S: T2 OK [READ-WRITE] SELECT completed
+[10:04:00] [IMAP] /127.0.0.1:64027 SELECT INBOX — 3 messages
+[10:04:00] [IMAP] /127.0.0.1:64027 C: T3 FETCH 1:* (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * 1 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {75}
+From: alice@example.com
+Subject: hi again
+Date: 2026-04-13 08:31:43.0
+
+)
+[10:04:00] [IMAP] /127.0.0.1:64027 FETCH seq#1 — hi again
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * 2 FETCH (FLAGS (\Seen) BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {72}
+From: alice@example.com
+Subject: test6
+Date: 2026-04-13 09:07:08.0
+
+)
+[10:04:00] [IMAP] /127.0.0.1:64027 FETCH seq#2 — test6
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * 3 FETCH (FLAGS () BODY[HEADER.FIELDS (FLAGS BODY.PEEK[HEADER.FIELDS (FROM SUBJECT DATE)])] {76}
+From: alice@example.com
+Subject: finaltest
+Date: 2026-04-13 09:29:02.0
+
+)
+[10:04:00] [IMAP] /127.0.0.1:64027 FETCH seq#3 — finaltest
+[10:04:00] [IMAP] /127.0.0.1:64027 S: T3 OK FETCH completed
+[10:04:00] [IMAP] /127.0.0.1:64027 C: T4 LOGOUT
+[10:04:00] [IMAP] /127.0.0.1:64027 S: * BYE IMAP4rev1 Server logging out
+[10:04:00] [IMAP] /127.0.0.1:64027 S: T4 OK LOGOUT completed
+[10:04:00] [IMAP] /127.0.0.1:64027 Disconnected: bob@example.com

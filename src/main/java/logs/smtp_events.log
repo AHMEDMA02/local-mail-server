@@ -74,3 +74,4 @@
 [09:29:02] [SMTP] /127.0.0.1:60968 S: 221 2.0.0 Bye
 [09:31:21] [SMTP] Arrêt du serveur en cours...
 [09:31:21] [SMTP] Serveur SMTP arrêté.
+[10:03:27] [SMTP] Serveur SMTP démarré sur le port 25
